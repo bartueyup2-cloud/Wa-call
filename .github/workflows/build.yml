@@ -22,8 +22,6 @@ jobs:
 
       - name: Configure Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
@@ -37,6 +35,12 @@ jobs:
           ZIP=$(find . -maxdepth 1 -iname "*.zip" | head -n 1)
           unzip -o "$ZIP" -d project
 
+      - name: Fix Java import
+        run: |
+          FILE="project/app/src/main/java/tr/ht/wafakecall/CallActivity.java"
+          grep -q "import android.view.View;" "$FILE" || \
+          sed -i '/import android.view.Gravity;/a import android.view.View;' "$FILE"
+
       - name: Build APK
         run: gradle -p project assembleDebug
 
@@ -45,4 +49,3 @@ jobs:
         with:
           name: WA-Fake-Call-2026-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
-          
